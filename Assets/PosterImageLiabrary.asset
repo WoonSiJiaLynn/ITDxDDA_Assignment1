@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 848409ee8ba454f42a5ddff137688a27, type: 3}
+  m_Name: PosterImageLiabrary
+  m_EditorClassIdentifier: Unity.XR.ARSubsystems::UnityEngine.XR.ARSubsystems.XRReferenceImageLibrary
+  m_GuidLow: 5130950067773899500
+  m_GuidHigh: 10792784543042235784
+  m_DataStore:
+    m_Storage: []
+  m_Images:
+  - m_SerializedGuid:
+      m_GuidLow: 5708554840252135941
+      m_GuidHigh: 4531794696991891104
+    m_SerializedTextureGuid:
+      m_GuidLow: 0
+      m_GuidHigh: 0
+    m_Size: {x: 0.21, y: 0.297}
+    m_SpecifySize: 1
+    m_Name: Chocolate_Zone
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 5512466456436231232
+      m_GuidHigh: 6866655613200308382
+    m_SerializedTextureGuid:
+      m_GuidLow: 0
+      m_GuidHigh: 0
+    m_Size: {x: 0.21, y: 0.297}
+    m_SpecifySize: 1
+    m_Name: Lipstick_Zone
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 5699746262205002228
+      m_GuidHigh: 5738964809305146771
+    m_SerializedTextureGuid:
+      m_GuidLow: 0
+      m_GuidHigh: 0
+    m_Size: {x: 0.21, y: 0.297}
+    m_SpecifySize: 1
+    m_Name: Travelkit_Zone
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 4627437870905801414
+      m_GuidHigh: 2775730429498599608
+    m_SerializedTextureGuid:
+      m_GuidLow: 0
+      m_GuidHigh: 0
+    m_Size: {x: 0.21, y: 0.297}
+    m_SpecifySize: 1
+    m_Name: Flower_Zone
+    m_Texture: {fileID: 0}

@@ -1,0 +1,49 @@
+{
+  "project_info": {
+    "project_number": "296457355286",
+    "firebase_url": "https://dds-test-2026-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "dds-test-2026",
+    "storage_bucket": "dds-test-2026.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:296457355286:android:c5b23cc9e6cb5600b47537",
+        "android_client_info": {
+          "package_name": "com.ddaxx.abc"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBXqdC-qCc61Bw7KtMStPpusy-LIjLw6BY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:296457355286:android:34bd926653d9283ab47537",
+        "android_client_info": {
+          "package_name": "com.np.dda2025"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBXqdC-qCc61Bw7KtMStPpusy-LIjLw6BY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
