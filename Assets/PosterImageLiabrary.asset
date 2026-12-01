@@ -21,9 +21,9 @@ MonoBehaviour:
       m_GuidLow: 5708554840252135941
       m_GuidHigh: 4531794696991891104
     m_SerializedTextureGuid:
-      m_GuidLow: 0
-      m_GuidHigh: 0
-    m_Size: {x: 0.21, y: 0.297}
+      m_GuidLow: 12453630938145593200
+      m_GuidHigh: 16889431666112513595
+    m_Size: {x: 0.21, y: 0.29667786}
     m_SpecifySize: 1
     m_Name: Chocolate_Zone
     m_Texture: {fileID: 0}
