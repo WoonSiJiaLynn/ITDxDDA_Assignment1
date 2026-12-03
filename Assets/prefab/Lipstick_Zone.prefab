@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 4546727264130573771}
   - component: {fileID: -8373013279598172840}
-  - component: {fileID: -5747622860257206680}
   - component: {fileID: -7440641551526910352}
   - component: {fileID: 8120769990635587724}
   m_Layer: 0
@@ -59,22 +58,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 0}
---- !u!114 &-5747622860257206680
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5310562269587845254}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 95113f3cb988cc1468ba627e428880fd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
-  productName: Christmas Chocolate
-  productDescription: Rich festive chocolate box with holiday clearance savings.
-  snowmanPartNumber: 1
-  rotationSpeed: 0.35
 --- !u!54 &-7440641551526910352
 Rigidbody:
   m_ObjectHideFlags: 0

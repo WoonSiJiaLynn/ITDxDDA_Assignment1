@@ -1,176 +1,207 @@
-using UnityEngine;
-using UnityEngine.UI;
-using System.Collections;
 using System.Collections.Generic;
-using System.Threading.Tasks;
-using Firebase;
+using System.Text.RegularExpressions;
+using UnityEngine;
+using Firebase.Auth;
 using Firebase.Database;
 using Firebase.Extensions;
-using TMPro;
 
 public class MyDatabase : MonoBehaviour
-{   
-    DatabaseReference databaseReference;
-    [Header("UI Elements")]
+{
+    private DatabaseReference databaseReference;
+    private FirebaseAuth auth;
 
-    public TMP_InputField myInputField;
-    public Button myButton;
+    [Header("AR Product Card")]
+    [SerializeField] private ProductCardController productCardController;
 
-    private string currentUserId;
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    // Exact 4 TANGS item keys stored per user
+    private static readonly string[] TrackedItems =
     {
+        "Chocolate",
+        "Lipstick",
+        "Travel kit",
+        "Flower pot"
+    };
+
+    private string ActiveUserId => auth != null && auth.CurrentUser != null ? auth.CurrentUser.UserId : null;
+    private string ActiveUserEmail => auth != null && auth.CurrentUser != null ? auth.CurrentUser.Email : null;
+
+    private void Start()
+    {
+        Debug.Log("[MyDatabase] Start() began!");
+
+        auth = FirebaseAuth.DefaultInstance;
         databaseReference = FirebaseDatabase.DefaultInstance.RootReference;
-        FirebaseDatabase.DefaultInstance.GetReference("users").ValueChanged += HandleValueChanged;
-       // WriteNewUser("Hong Wei", "hongwei@example.com", 20);
-        Debug.Log("User data written to Firebase Realtime Database.");  
-    }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+        LogCurrentAuthAndUsers();
 
-    public void OnUserBtnClicked()
-    {
-        string userName = myInputField.text;
-
-        if (string.IsNullOrEmpty(userName))
+        if (productCardController != null)
         {
-            Debug.LogWarning("Please type a name in the input field first!");
-            return;
+            productCardController.OnProductAddedToCart += AddItemToCart;
+        }
+        else
+        {
+            Debug.LogWarning("[MyDatabase] ProductCardController is not assigned in Inspector.");
         }
 
-        WriteNewUser(userName, "user@example.com", 25);
-
-    }
-
-    private void WriteNewUser(string name, string email, int age)
-    {
-        User user = new User(name, email, age);
-        //
-        string json= JsonUtility.ToJson(user);
-
-        //databaseReference.Child("users").Push().SetRawJsonValueAsync(json);
-
-        DatabaseReference newUserRef = databaseReference.Child("users").Push();
-        currentUserId = newUserRef.Key; // Save this ID so other actions know who to Read/Update/Delete
-
-        newUserRef.SetRawJsonValueAsync(json).ContinueWithOnMainThread(task => {
-            if (task.IsCompleted)
-            {
-                Debug.Log($"[CREATE SUCCESS] User created: {name} (ID: {currentUserId})");
-            }
-        });
-    }
-
-    //private void ReadUser(string userID)
-    public void ReadUser()
-    {   
-        if (string.IsNullOrEmpty(currentUserId))
+        if (!string.IsNullOrEmpty(ActiveUserId))
         {
-            Debug.LogWarning("No active user ID found. Please Create a user first!");
-            return;
+            InitializeUserRecordIfMissing(ActiveUserId, ActiveUserEmail);
         }
+        else
+        {
+            Debug.LogWarning("[MyDatabase] No signed-in user found. Sign in via LoginScene first.");
+        }
+    }
 
-        databaseReference.Child("users").Child(currentUserId).GetValueAsync().ContinueWithOnMainThread(task =>
+    private void OnDestroy()
+    {
+        if (productCardController != null)
+        {
+            productCardController.OnProductAddedToCart -= AddItemToCart;
+        }
+    }
+
+    private void InitializeUserRecordIfMissing(string uid, string email)
+    {
+        DatabaseReference userRef = databaseReference.Child("users").Child(uid);
+
+        userRef.GetValueAsync().ContinueWithOnMainThread(task =>
         {
             if (task.IsFaulted)
             {
-                Debug.LogError("Error reading user data: " + task.Exception);
+                Debug.LogError("[MyDatabase] Failed to initialize user node: " + task.Exception);
+                return;
             }
-            else if (task.IsCompleted)
+
+            Dictionary<string, object> updates = new Dictionary<string, object>();
+            if (!string.IsNullOrEmpty(email))
             {
-                DataSnapshot snapshot = task.Result;
-                if (snapshot.Exists)
+                updates["email"] = email;
+            }
+
+            DataSnapshot snap = task.Result;
+            foreach (string item in TrackedItems)
+            {
+                string key = ToFieldKey(item);
+                if (!snap.Child("cart").Child(key).Exists)
                 {
-                    string json = snapshot.GetRawJsonValue();
-                    User user = JsonUtility.FromJson<User>(json);
-                    Debug.Log($"User read read from database: {user.Username}, {user.Email}, {user.Age}");
-                }
-                else
-                {
-                    Debug.LogWarning("User not found in database");
+                    updates[$"cart/{key}"] = 0;
                 }
             }
+
+            if (updates.Count > 0)
+            {
+                userRef.UpdateChildrenAsync(updates);
+            }
         });
     }
 
-    public void UpdateUser()
+    public void AddItemToCart(string itemName)
     {
-        if (string.IsNullOrEmpty(currentUserId))
+        string uid = ActiveUserId;
+        if (string.IsNullOrEmpty(uid))
         {
-            Debug.LogWarning("No active user ID found. Please Create a user first!");
+            Debug.LogWarning("[MyDatabase] Cannot add to cart: no signed-in Firebase user.");
             return;
         }
 
-        string newName = myInputField.text;
-        if (string.IsNullOrEmpty(newName)) newName = "UpdatedName";
+        string matchedItem = MatchTrackedItem(itemName);
+        if (string.IsNullOrEmpty(matchedItem))
+        {
+            Debug.LogWarning($"[MyDatabase] Unrecognized item name '{itemName}'. Expected Chocolate, Lipstick, Travel kit, or Flower pot.");
+            return;
+        }
 
-        Dictionary<string, object> childUpdates = new Dictionary<string, object>();
-        childUpdates["Username"] = newName;
-        childUpdates["Age"] = 30; // Changing age to 30 as an example
+        string itemKey = ToFieldKey(matchedItem);
+        DatabaseReference countRef = databaseReference
+            .Child("users")
+            .Child(uid)
+            .Child("cart")
+            .Child(itemKey);
 
-        databaseReference.Child("users").Child(currentUserId).UpdateChildrenAsync(childUpdates).ContinueWithOnMainThread(task => 
+        countRef.GetValueAsync().ContinueWithOnMainThread(task =>
         {
             if (task.IsFaulted)
             {
-                Debug.LogError("Error updating user data: " + task.Exception);
+                Debug.LogError("[MyDatabase] Error reading cart count: " + task.Exception);
+                return;
             }
-            else if (task.IsCompleted)
+
+            int currentCount = 0;
+            if (task.Result.Exists && task.Result.Value != null)
             {
-                Debug.Log($"[UPDATE SUCCESS] User updated with new name '{newName}' and age 30.");
+                int.TryParse(task.Result.Value.ToString(), out currentCount);
             }
+
+            int nextCount = currentCount + 1;
+
+            Dictionary<string, object> userUpdates = new Dictionary<string, object>
+            {
+                { "email", ActiveUserEmail ?? "" },
+                { $"cart/{itemKey}", nextCount },
+                { "lastAddedItem", matchedItem }
+            };
+
+            databaseReference.Child("users").Child(uid).UpdateChildrenAsync(userUpdates)
+                .ContinueWithOnMainThread(writeTask =>
+                {
+                    if (writeTask.IsFaulted)
+                    {
+                        Debug.LogError("[MyDatabase] Error writing cart update: " + writeTask.Exception);
+                        return;
+                    }
+
+                    Debug.Log($"[Firebase Cart] {ActiveUserEmail} -> {matchedItem}: {nextCount}");
+                });
         });
     }
 
-    //private void DeleteUser(string userId)
-    public void DeleteUser()
-    {   
-        if (string.IsNullOrEmpty(currentUserId))
-        {
-            Debug.LogWarning("No active user ID found to delete!");
-            return;
-        }
-
-        databaseReference.Child("users").Child(currentUserId).RemoveValueAsync().ContinueWithOnMainThread(task => 
-        {
-            if (task.IsFaulted)
-            {
-                Debug.LogError("Error deleting user data: " + task.Exception);
-            }
-            else if (task.IsCompleted)
-            {
-
-                Debug.Log("User deleted from database.");
-                currentUserId = null;
-            }
-
-        });
-    }
-
-    private void HandleValueChanged(object sender, ValueChangedEventArgs args) 
+    private string MatchTrackedItem(string rawName)
     {
-        if (args.DatabaseError != null)
-        {
-            Debug.LogError("Database error: " + args.DatabaseError.Message);
-            return;
-        }
+        if (string.IsNullOrWhiteSpace(rawName)) return null;
 
-        if (args.Snapshot.Exists)
+        string normalized = rawName.Trim().ToLowerInvariant();
+        if (normalized.Contains("chocolate")) return "Chocolate";
+        if (normalized.Contains("lipstick")) return "Lipstick";
+        if (normalized.Contains("travel")) return "Travel kit";
+        if (normalized.Contains("flower")) return "Flower pot";
+        return null;
+    }
+
+    private string ToFieldKey(string label)
+    {
+        return Regex.Replace(label.Trim().ToLowerInvariant(), @"[^a-z0-9]+", "_").Trim('_');
+    }
+
+    private void LogCurrentAuthAndUsers()
+    {
+        string uid = ActiveUserId;
+        string email = ActiveUserEmail;
+        Debug.Log($"[Firebase Check] CurrentUser UID: {(string.IsNullOrEmpty(uid) ? "NULL (not signed in)" : uid)} | Email: {email ?? "none"}");
+
+        databaseReference.Child("users").GetValueAsync().ContinueWithOnMainThread(task =>
         {
-            Debug.Log("Data changed in the database. New data:");
-            foreach (var childSnapshot in args.Snapshot.Children)
+            if (task.IsFaulted || task.IsCanceled)
             {
-                string json = childSnapshot.GetRawJsonValue();
-                User user = JsonUtility.FromJson<User>(json);
-                Debug.Log($"User data changed: {user.Username}, {user.Email}, {user.Age}");
+                Debug.LogError("[Firebase Check] Failed reading /users: " + task.Exception);
+                return;
             }
-        
-        }
 
+            DataSnapshot snap = task.Result;
+            if (!snap.Exists || !snap.HasChildren)
+            {
+                Debug.Log("[Firebase Check] /users is empty or does not exist yet.");
+                return;
+            }
+
+            Debug.Log($"[Firebase Check] Found {snap.ChildrenCount} user node(s) under /users:");
+            foreach (DataSnapshot userSnap in snap.Children)
+            {
+                string uEmail = userSnap.Child("email").Value?.ToString()
+                              ?? userSnap.Child("Email").Value?.ToString()
+                              ?? "(no email field)";
+                Debug.Log($" - Key: {userSnap.Key} | Email: {uEmail}");
+            }
+        });
     }
 }
-
