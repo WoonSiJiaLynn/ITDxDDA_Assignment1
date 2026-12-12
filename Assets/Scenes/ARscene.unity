@@ -6344,25 +6344,25 @@ MonoBehaviour:
     description: Handcrafted with rich cocoa and silky ganache fillings, balanced
       notes of roasted cacao and velvety sweetness; an indulgent treat or thoughtful
       gift for festive gatherings.
-    unitPrice: 1
+    unitPrice: 18
   - zoneName: Flower_Zone
     displayName: Botanical Flowers
     description: 'This versatile planter brings effortless greenery and modern warmth
       to living spaces, sunlit shelves, or bedside tables. Wherever it''s place,
       it will surely bring a smile in your face. '
-    unitPrice: 2
+    unitPrice: 28
   - zoneName: Lipstick_Zone
     displayName: Premium Lipstick
     description: Presenting a weightless in-house formula that glides on smoothly
       to deliver this velvety rich and bold pigment. A lasting comfort for an effortless
       day-to-night in  a radiant finish.
-    unitPrice: 3
+    unitPrice: 36
   - zoneName: Travelkit_Zone
     displayName: All-in-One Travel Kit
     description: Curated with every daily essentials you could think of, in a sleek,
       compact pouch, this travel-ready set keeps you polished and organized wherever
       your next getaway takes you.
-    unitPrice: 4
+    unitPrice: 48
 --- !u!1 &951545853
 GameObject:
   m_ObjectHideFlags: 0
