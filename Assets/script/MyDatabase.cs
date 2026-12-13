@@ -308,6 +308,18 @@ public class MyDatabase : MonoBehaviour
         });
     }
 
+    // Inside MyDatabase.cs
+    public void RefreshUserSession()
+    {
+        if (auth == null) auth = FirebaseAuth.DefaultInstance;
+        if (databaseReference == null) databaseReference = FirebaseDatabase.DefaultInstance.RootReference;
+
+        if (!string.IsNullOrEmpty(ActiveUserId))
+        {
+            InitializeUserRecordIfMissing(ActiveUserId, ActiveUserEmail);
+        }
+    }
+
     private string MatchTrackedLabel(string rawName)
     {
         if (string.IsNullOrWhiteSpace(rawName)) return null;

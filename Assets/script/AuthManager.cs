@@ -14,10 +14,20 @@ public class AuthManager : MonoBehaviour
     [Header("UI References")]
     public TMP_InputField emailInputField;    // Drag your Email input field here
     public TMP_InputField passwordInputField; // Drag your Password input field here
+    public GameObject loginCanvasObject;
+    public CartBagUIController cartBagUIController;
+
+    public MyDatabase myDatabase;
+
 
     private void Awake()
     {
         auth = FirebaseAuth.DefaultInstance;
+
+        if (loginCanvasObject != null)
+        {
+            loginCanvasObject.SetActive(auth.CurrentUser == null);
+        }
     }
 
     public void signUpUser() //password must at least 6 characters long, otherwise firebase will throw an error
@@ -45,7 +55,7 @@ public class AuthManager : MonoBehaviour
             Debug.LogFormat("Welcome to the Games {0}", newPlayer.Email);
             Debug.LogFormat("Game User ID {0}", newPlayer.UserId);
             
-            UnityEngine.SceneManagement.SceneManager.LoadScene("ARScene");
+            OnAuthenticated();
         }
         });
     }
@@ -80,7 +90,7 @@ public class AuthManager : MonoBehaviour
                 Firebase.Auth.FirebaseUser signedInUser = task.Result.User;
                 Debug.LogFormat("Signed in successfully: {0}", signedInUser.Email);
             
-                UnityEngine.SceneManagement.SceneManager.LoadScene("ARScene");
+                OnAuthenticated();
 
             }
 
@@ -90,6 +100,23 @@ public class AuthManager : MonoBehaviour
         //how can we check the auth?
         //hint: your auth object and null?
         
+    private void OnAuthenticated()
+    {
+        if (myDatabase != null)
+        {
+            myDatabase.RefreshUserSession();
+        }
+        
+        if (loginCanvasObject != null)
+        {
+            loginCanvasObject.SetActive(false);
+        }
+
+        if (cartBagUIController != null)
+        {
+            cartBagUIController.RefreshCartText();
+        }
+    }
 
     public void SignOut()
     {
@@ -101,6 +128,10 @@ public class AuthManager : MonoBehaviour
             //@TODO signout
             auth.SignOut();
             }
+        if (loginCanvasObject != null)
+        {
+            loginCanvasObject.SetActive(true);
+        }
     }
     
 }
