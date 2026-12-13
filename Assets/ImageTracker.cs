@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
 
@@ -22,10 +23,11 @@ public class ImageTracker : MonoBehaviour
 
     private readonly Dictionary<string, GameObject> spawnedPrefabs = new Dictionary<string, GameObject>();
     private readonly Dictionary<GameObject, GameObject> spawnedObjects = new Dictionary<GameObject, GameObject>();
+    private readonly Dictionary<GameObject, Vector3> initialScales = new Dictionary<GameObject, Vector3>();
     private readonly HashSet<string> activelyTrackedImages = new HashSet<string>();
 
     private GameObject activeTrackedPrefab;
-    private Vector3 basePrefabScale = Vector3.one;
+    private Vector3 initialPrefabScale = Vector3.one;
     private float currentScaleMultiplier = 1.0f;
 
     private void Start()
@@ -35,6 +37,18 @@ public class ImageTracker : MonoBehaviour
         if (detailsButtonObject != null)
         {
             detailsButtonObject.SetActive(false);
+        }
+
+        if (enlargeButtonObject != null && enlargeButtonObject.TryGetComponent(out Button enlargeBtn))
+        {
+            enlargeBtn.onClick.RemoveListener(EnlargeActivePrefab);
+            enlargeBtn.onClick.AddListener(EnlargeActivePrefab);
+        }
+
+        if (shrinkButtonObject != null && shrinkButtonObject.TryGetComponent(out Button shrinkBtn))
+        {
+            shrinkBtn.onClick.RemoveListener(ShrinkActivePrefab);
+            shrinkBtn.onClick.AddListener(ShrinkActivePrefab);
         }
 
         if (trackedImageManager != null)
@@ -64,6 +78,7 @@ public class ImageTracker : MonoBehaviour
 
             spawnedPrefabs.Add(prefab.name, newPrefab);
             spawnedObjects.Add(newPrefab, prefab);
+            initialScales.Add(newPrefab, prefab.transform.localScale);
         }
     }
 
@@ -145,13 +160,13 @@ public class ImageTracker : MonoBehaviour
             {
                 Debug.Log("Enabling associated content: " + targetPrefab.name);
                 GameObject originalPrefab = spawnedObjects[targetPrefab];
-                basePrefabScale = originalPrefab.transform.localScale;
+                initialPrefabScale = originalPrefab.transform.localScale;
                 currentScaleMultiplier = 1.0f;
 
                 targetPrefab.transform.SetParent(trackedImage.transform);
                 targetPrefab.transform.localPosition = spawnedObjects[targetPrefab].transform.localPosition;
                 targetPrefab.transform.localRotation = spawnedObjects[targetPrefab].transform.localRotation;
-                targetPrefab.transform.localScale = basePrefabScale;
+                targetPrefab.transform.localScale = initialPrefabScale;
                 targetPrefab.SetActive(true);
             }
 
@@ -177,7 +192,8 @@ public class ImageTracker : MonoBehaviour
         if (activeTrackedPrefab == null || !activeTrackedPrefab.activeSelf) return;
 
         currentScaleMultiplier = Mathf.Clamp(currentScaleMultiplier + delta, minScaleMultiplier, maxScaleMultiplier);
-        activeTrackedPrefab.transform.localScale = basePrefabScale * currentScaleMultiplier;
+        Vector3 baseScale = initialScales.TryGetValue(activeTrackedPrefab, out Vector3 s) ? s : Vector3.one;
+        activeTrackedPrefab.transform.localScale = baseScale * currentScaleMultiplier;
     }
 
     public bool HasAnyTrackedImage()
