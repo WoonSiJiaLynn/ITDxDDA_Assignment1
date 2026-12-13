@@ -4374,8 +4374,8 @@ MonoBehaviour:
   - {fileID: 852142684623837081, guid: b7281e31320d6eb429dfbf5667a0388e, type: 3}
   productCardController: {fileID: 944484711}
   detailsButtonObject: {fileID: 905833040}
-  enlargeButtonObject: {fileID: 0}
-  shrinkButtonObject: {fileID: 0}
+  enlargeButtonObject: {fileID: 354402213}
+  shrinkButtonObject: {fileID: 1542793343}
   scaleStep: 0.2
   minScaleMultiplier: 0.4
   maxScaleMultiplier: 2.5
